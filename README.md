@@ -13,7 +13,7 @@ a number.
 By Archer / Lofi.
 
 Landing page: https://winterplay.online/yieldradar/ ·
-Live yield board: https://winterplay.online/yieldradar/board.html
+Live yield board: https://winterplay.online/yieldradar/board/
 
 ## Modules
 
