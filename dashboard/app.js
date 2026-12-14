@@ -4,8 +4,16 @@ const B = window.RADAR;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const fmtUsd = (n) => n >= 1e6 ? "$" + (n / 1e6).toFixed(2) + "M" : n >= 1e3 ? "$" + (n / 1e3).toFixed(0) + "k" : "$" + Math.round(n);
-const fmtApy = (n) => n == null ? "—" : n.toFixed(2) + "%";
-const label = (p) => p.projectName + (p.poolMeta ? " · " + p.poolMeta : "");
+const fmtApy = (n) => n == null ? "n/a" : n.toFixed(2) + "%";
+// Clean display names: no underscores, dashes, or raw slugs shown to users.
+const clean = (s) => String(s ?? "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+const cleanSymbol = (s) => clean(String(s ?? "").split("-").join(" / "));
+const cleanText = (s) => String(s ?? "").replace(/\s*—\s*/g, ", ").replace(/[_]+/g, " ");
+const label = (p) => clean(p.projectName) + (p.poolMeta ? " · " + clean(p.poolMeta) : "");
+const protoIcon = (p, cls = "picon") =>
+  `<img class="${cls}" src="https://icons.llamao.fi/icons/protocols/${esc(p.project)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=\'${cls} fallback\'>${esc(clean(p.projectName).charAt(0) || "?")}</span>'">`;
+const assetIcon = (symbol) =>
+  `<span class="aicon" aria-hidden="true">${esc(cleanSymbol(symbol).charAt(0) || "?")}</span>`;
 
 $("#meta").innerHTML =
   B.poolCount + " Sui pools scored<br>Snapshot " + esc(B.fetchedAt.replace("T", " ").replace("Z", " UTC")) +
@@ -13,8 +21,8 @@ $("#meta").innerHTML =
 
 const h = B.hero;
 $("#hero").innerHTML = h ? `
-  <div class="tag">Hero pick — best risk-adjusted stablecoin yield</div>
-  <h2>${esc(label(h))} — ${esc(h.symbol)}</h2>
+  <div class="tag">Hero pick · best risk-adjusted stablecoin yield</div>
+  <h2>${protoIcon(h, "picon big")} ${esc(label(h))} · ${assetIcon(h.symbol)} ${esc(cleanSymbol(h.symbol))}</h2>
   <p>Highest Yield Score among gated stablecoin pools (single-asset, no IL, $1M+ TVL, APY ≤ 30%).
      ${h.rewardShare === 0 ? "Paid entirely by real fees/interest, no emissions." : ""}</p>
   <div class="nums">
@@ -28,15 +36,15 @@ if (h) $("#hero").onclick = () => openDetail(h);
 $("#top5").innerHTML = B.top5.map((p, i) => `
   <div class="card" data-pool="${esc(p.pool)}">
     <span class="score">${p.score}</span>
-    <h3>${i + 1}. ${esc(p.symbol)}</h3>
-    <p>${esc(label(p))}</p>
+    <h3>${i + 1}. ${assetIcon(p.symbol)} ${esc(cleanSymbol(p.symbol))}</h3>
+    <p>${protoIcon(p)} ${esc(label(p))}</p>
     <p>APY ${fmtApy(p.apy)} · sustainable ${fmtApy(p.sustainableApy)}</p>
     <p>TVL ${fmtUsd(p.tvlUsd)} · ${esc(p.assetClass)}</p>
   </div>`).join("");
 
 $("#byAsset").innerHTML = Object.entries(B.bestByAsset)
   .sort((a, b) => b[1].score - a[1].score)
-  .map(([asset, p]) => `<span class="chip" data-pool="${esc(p.pool)}"><b>${esc(asset)}</b> → ${esc(p.projectName)} · ${fmtApy(p.apy)} · score ${p.score}</span>`)
+  .map(([asset, p]) => `<span class="chip" data-pool="${esc(p.pool)}">${assetIcon(asset)} <b>${esc(cleanSymbol(asset))}</b> → ${protoIcon(p)} ${esc(clean(p.projectName))} · ${fmtApy(p.apy)} · score ${p.score}</span>`)
   .join("");
 
 function renderRows() {
@@ -50,8 +58,8 @@ function renderRows() {
   $("#rows").innerHTML = rows.map((p, i) => `
     <tr data-pool="${esc(p.pool)}">
       <td class="rank">${i + 1}</td>
-      <td><span class="proto">${esc(label(p))}</span></td>
-      <td>${esc(p.symbol)}</td>
+      <td><span class="proto">${protoIcon(p)} ${esc(label(p))}</span></td>
+      <td>${assetIcon(p.symbol)} ${esc(cleanSymbol(p.symbol))}</td>
       <td><span class="pill${p.assetClass === "stablecoin" ? " stable" : ""}">${esc(p.assetClass)}</span></td>
       <td class="num">${fmtApy(p.apy)}</td>
       <td class="num">${fmtApy(p.sustainableApy)}</td>
@@ -68,7 +76,7 @@ const NAMES = { sustainableApy: "Sustainable APY", tvlDepth: "TVL depth", reward
 
 function openDetail(p) {
   $("#drawerBody").innerHTML = `
-    <h2>${esc(p.symbol)} on ${esc(label(p))}</h2>
+    <h2>${protoIcon(p, "picon big")} ${esc(cleanSymbol(p.symbol))} on ${esc(label(p))}</h2>
     <p>Yield Score <strong>${p.score}</strong> · ${esc(p.assetClass)} · TVL ${fmtUsd(p.tvlUsd)}</p>
     <p>Headline APY ${fmtApy(p.apy)} (base ${fmtApy(p.apyBase)}, reward ${fmtApy(p.apyReward)}) ·
        sustainable ${fmtApy(p.sustainableApy)}</p>
@@ -77,9 +85,9 @@ function openDetail(p) {
         <div class="track"><div class="fill" style="width:${(p.breakdown[k] / MAX[k]) * 100}%"></div></div>
         <span>${p.breakdown[k]}/${MAX[k]}</span></div>`).join("")}
     <h3>Risk flags</h3>
-    ${p.flags.length ? p.flags.map((f) => `<p class="flag">⚠ ${esc(f)}</p>`).join("") : '<p class="ok">No flags on this pool.</p>'}
+    ${p.flags.length ? p.flags.map((f) => `<p class="flag">⚠ ${esc(cleanText(f))}</p>`).join("") : '<p class="ok">No flags on this pool.</p>'}
     <h3>Deposit plan</h3>
-    <ol class="plan">${p.plan.map((s) => `<li>${esc(s)}</li>`).join("")}</ol>
+    <ol class="plan">${p.plan.map((s) => `<li>${esc(cleanText(s))}</li>`).join("")}</ol>
     ${p.url ? `<p>Official site: <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a></p>` : ""}
     <p class="hint">Research, not financial advice. Verify live APY before depositing.</p>`;
   $("#drawer").hidden = false;
