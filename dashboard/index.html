@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sui Yield Radar — risk-adjusted yield on Sui</title>
+<meta name="description" content="Sui DeFi yield ranked by risk-adjusted score, not raw APY. By Archer / Lofi.">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark" aria-hidden="true"></div>
+    <div>
+      <h1>Sui Yield Radar</h1>
+      <p class="sub">Risk-adjusted yield on Sui — not raw APY. <span class="by">By Archer / Lofi</span></p>
+    </div>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+
+<main>
+  <section id="hero" class="hero"></section>
+
+  <section>
+    <h2>Top 5 by Yield Score</h2>
+    <div id="top5" class="cards"></div>
+  </section>
+
+  <section>
+    <h2>Best venue per asset</h2>
+    <p class="hint">Single-asset pools only, $250k+ TVL, highest Yield Score per asset.</p>
+    <div id="byAsset" class="chips"></div>
+  </section>
+
+  <section>
+    <h2>The board</h2>
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search protocol or asset…">
+      <select id="cls">
+        <option value="">All assets</option>
+        <option value="stablecoin">Stablecoins</option>
+        <option value="volatile">Volatile</option>
+      </select>
+      <select id="sort">
+        <option value="score">Sort: Yield Score</option>
+        <option value="apy">Sort: headline APY</option>
+        <option value="sustainableApy">Sort: sustainable APY</option>
+        <option value="tvlUsd">Sort: TVL</option>
+      </select>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>Protocol</th><th>Asset</th><th>Class</th>
+          <th class="num">APY</th><th class="num">Sustainable</th>
+          <th class="num">TVL</th><th class="num">Score</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="method">
+    <h2>Method (sui-yield-1)</h2>
+    <p>Every pool is scored 0–100 by the same function (<code>lib/model.ts</code>); no protocol is special-cased.</p>
+    <ul>
+      <li><strong>25 sustainable APY</strong> — base APY + half the reward APY, log-scaled, capped at 25% so a 500% farm cannot win on size.</li>
+      <li><strong>20 TVL depth</strong> — log scale, $100k = 0, $30M = full marks.</li>
+      <li><strong>20 reward independence</strong> — share of APY paid by real fees/interest, not emissions.</li>
+      <li><strong>15 IL / exposure</strong> — single-asset with no impermanent loss earns full marks.</li>
+      <li><strong>10 APY stability</strong> — 30-day APY drift from DefiLlama; unreported drift earns half.</li>
+      <li><strong>10 maturity</strong> — protocol age on DefiLlama plus recorded audits.</li>
+    </ul>
+    <p>The hero pick is gated: stablecoin, single-asset, no IL risk, TVL ≥ $1M, headline APY ≤ 30%.
+       Data: DefiLlama yields + protocols APIs, top 60 Sui pools by TVL at snapshot time.</p>
+    <p class="disclaimer">Research, not financial advice. APY changes constantly; a contract bug, depeg or
+       bridge failure can lose the whole deposit. Verify on the protocol's official site before depositing.</p>
+  </section>
+</main>
+
+<div id="drawer" class="drawer" hidden>
+  <button id="close" aria-label="Close">×</button>
+  <div id="drawerBody"></div>
+</div>
+<div id="scrim" hidden></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
