@@ -49,10 +49,10 @@ function renderRows() {
     .sort((a, b) => (b[sort] ?? -1) - (a[sort] ?? -1));
   $("#rows").innerHTML = rows.map((p, i) => `
     <tr data-pool="${esc(p.pool)}">
-      <td>${i + 1}</td>
-      <td>${esc(label(p))}</td>
+      <td class="rank">${i + 1}</td>
+      <td><span class="proto">${esc(label(p))}</span></td>
       <td>${esc(p.symbol)}</td>
-      <td><span class="pill">${esc(p.assetClass)}</span></td>
+      <td><span class="pill${p.assetClass === "stablecoin" ? " stable" : ""}">${esc(p.assetClass)}</span></td>
       <td class="num">${fmtApy(p.apy)}</td>
       <td class="num">${fmtApy(p.sustainableApy)}</td>
       <td class="num">${fmtUsd(p.tvlUsd)}</td>
@@ -96,3 +96,9 @@ if (location.hash.startsWith("#pool=")) {
   const p = B.pools.find((x) => x.pool === decodeURIComponent(location.hash.slice(6)));
   if (p) openDetail(p);
 }
+
+document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".seg button").forEach((x) => x.classList.toggle("on", x === b));
+  $("#cls").value = b.dataset.cls;
+  renderRows();
+});
