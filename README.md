@@ -1,5 +1,7 @@
 # Sui Yield Radar
 
+<img src="dashboard/assets/logo-1024.png" alt="Sui Yield Radar logo" width="120">
+
 **The Sui network skill: yield, staking, lending, swap, wallet, NFT,
 network, safety. Live data, official links, risk stated plainly.**
 
@@ -14,6 +16,10 @@ By Archer / Lofi.
 
 Landing page: https://winterplay.online/yieldradar/ ·
 Live yield board: https://winterplay.online/yieldradar/board/
+
+Project logo (1024 x 1024, for CLAY and listings):
+`dashboard/assets/logo-1024.png`, also live at
+https://winterplay.online/yieldradar/assets/logo-1024.png
 
 ## Modules
 
